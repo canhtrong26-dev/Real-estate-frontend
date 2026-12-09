@@ -1,13 +1,85 @@
-// Trang chủ (TỰ TẠO)
-import { Container } from "react-bootstrap"; // CÓ SẴN (thư viện)
+// Trang chủ - hiển thị danh sách bất động sản (TỰ TẠO)
+"use client";
+import { useEffect, useState } from "react"; // CÓ SẴN (React)
+import { Container, Row, Col, Card, Spinner } from "react-bootstrap"; // CÓ SẴN (thư viện)
+import Link from "next/link"; // CÓ SẴN (Next.js)
+import api from "@/services/api"; // TỰ TẠO
+import { RealEstate } from "@/types/realestate"; // TỰ TẠO
 
-export default function Home() {
+export default function HomePage() {
+  const [listings, setListings] = useState<RealEstate[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Gọi API lấy danh sách tin đăng khi trang vừa mở (TỰ TẠO)
+  useEffect(() => {
+    const fetchListings = async () => {
+      try {
+        const res = await api.get("/realestate");
+        setListings(res.data.data || []);
+      } catch {
+        console.error("Lỗi khi tải danh sách tin đăng");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchListings();
+  }, []);
+
+  // Format giá tiền VND (TỰ TẠO)
+  const formatPrice = (price: number) => {
+    return price.toLocaleString("vi-VN") + " VND";
+  };
+
   return (
-    <Container className="py-5 text-center">
-      <h1 className="mb-3"> Sàn giao dịch bất động sản</h1>
-      <p className="text-muted fs-5">
-        Tìm kiếm và đăng tin bất động sản nhanh chóng, tiện lợi
-      </p>
+    <Container className="py-4">
+      <h2 className="mb-4">Tin đăng mới nhất</h2>
+
+      {loading ? (
+        <div className="text-center py-5">
+          <Spinner animation="border" />
+          <p className="mt-2">Đang tải...</p>
+        </div>
+      ) : listings.length === 0 ? (
+        <p className="text-center text-muted">Chưa có tin đăng nào.</p>
+      ) : (
+        <Row>
+          {listings.map((item) => (
+            <Col key={item.id} md={6} lg={4} className="mb-4">
+              <Card className="h-100 shadow-sm">
+                {/* Ảnh đại diện */}
+                <Card.Img
+                  variant="top"
+                  src={
+                    item.Images && item.Images.length > 0
+                      ? item.Images[0].image_url
+                      : "/no-image.png"
+                  }
+                  alt={item.title}
+                  style={{ height: 200, objectFit: "cover" }}
+                />
+                <Card.Body className="d-flex flex-column">
+                  <Card.Title className="fs-6">{item.title}</Card.Title>
+                  <Card.Text className="text-muted small mb-1">
+                    {item.address}
+                  </Card.Text>
+                  <Card.Text className="fw-bold text-primary">
+                    {formatPrice(item.price)}
+                  </Card.Text>
+                  <Card.Text className="small">
+                    {item.area} m2 - {item.type}
+                  </Card.Text>
+                  <Link
+                    href={`/tin-dang/${item.id}`}
+                    className="btn btn-outline-primary mt-auto"
+                  >
+                    Xem chi tiết
+                  </Link>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      )}
     </Container>
   );
 }
