@@ -52,7 +52,7 @@ export default function HomePage() {
                   src={
                     item.Images && item.Images.length > 0
                       ? item.Images[0].image_url
-                      : "/no-image.png"
+                      : "https://placehold.co/400x200/e2e8f0/64748b?text=No+Image"
                   }
                   alt={item.title}
                   style={{ height: 200, objectFit: "cover" }}
@@ -66,7 +66,7 @@ export default function HomePage() {
                     {formatPrice(item.price)}
                   </Card.Text>
                   <Card.Text className="small">
-                    {item.area} m2 - {item.type}
+                   {item.area ? `${item.area} m2` : ""} {item.type === "1" || item.type === "ban" ? "- Bán" : item.type === "2" || item.type === "thue" ? "- Cho thuê" : ""}
                   </Card.Text>
                   <Link
                     href={`/tin-dang/${item.id}`}
