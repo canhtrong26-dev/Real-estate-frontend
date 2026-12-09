@@ -20,11 +20,10 @@ export default function AdminContacts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const token = localStorage.getItem("accessToken");
-  const headers = { Authorization: `Bearer ${token}` };
-
   // Gọi API lấy danh sách liên hệ (TỰ TẠO)
   const fetchContacts = async () => {
+    const token = localStorage.getItem("accessToken");
+    const headers = { Authorization: `Bearer ${token}` };
     try {
       const res = await api.get("/contacts", { headers });
       setContacts(res.data.data || []);
@@ -44,6 +43,8 @@ export default function AdminContacts() {
   // Xóa liên hệ (TỰ TẠO)
   const handleDelete = async (id: number) => {
     if (!confirm("Bạn có chắc muốn xóa liên hệ này?")) return;
+    const token = localStorage.getItem("accessToken");
+    const headers = { Authorization: `Bearer ${token}` };
     try {
       await api.delete(`/contacts/${id}`, { headers });
       fetchContacts();

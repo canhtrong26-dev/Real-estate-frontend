@@ -24,11 +24,21 @@ export default function AdminDashboard() {
           api.get("/users", { headers }),
           api.get("/contacts", { headers }),
         ]);
+       
+
+        // Lấy data linh hoạt: có thể nằm ở .data.data hoặc .data (TỰ TẠO)
+        const getList = (res: any) => {
+          const d = res.data;
+          if (Array.isArray(d)) return d;
+          if (Array.isArray(d?.data)) return d.data;
+          if (Array.isArray(d?.rows)) return d.rows;
+          return [];
+        };
 
         setStats({
-          totalListings: listingsRes.data.data?.length || 0,
-          totalUsers: usersRes.data.data?.length || 0,
-          totalContacts: contactsRes.data.data?.length || 0,
+          totalListings: getList(listingsRes).length,
+          totalUsers: getList(usersRes).length,
+          totalContacts: getList(contactsRes).length,
         });
       } catch (err: unknown) {
         if (err instanceof AxiosError) {

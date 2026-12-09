@@ -19,11 +19,11 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const token = localStorage.getItem("accessToken");
-  const headers = { Authorization: `Bearer ${token}` };
-
   // Gọi API lấy danh sách user (TỰ TẠO)
   const fetchUsers = async () => {
+    const token = localStorage.getItem("accessToken");
+    const headers = { Authorization: `Bearer ${token}` };
+
     try {
       const res = await api.get("/users", { headers });
       setUsers(res.data.data || []);
@@ -41,8 +41,10 @@ export default function AdminUsers() {
   }, []);
 
   // Xóa user (TỰ TẠO)
-  const handleDelete = async (id: number) => {
+    const handleDelete = async (id: number) => {
     if (!confirm("Bạn có chắc muốn xóa người dùng này?")) return;
+    const token = localStorage.getItem("accessToken");
+    const headers = { Authorization: `Bearer ${token}` };
     try {
       await api.delete(`/users/${id}`, { headers });
       fetchUsers();
