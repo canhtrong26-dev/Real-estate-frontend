@@ -2,23 +2,24 @@
 "use client";
 import { useState } from "react"; // CÓ SẴN (React)
 import { Container, Form, Button, Alert } from "react-bootstrap"; // CÓ SẴN (thư viện)
-import { useRouter } from "next/navigation"; // CÓ SẴN (Next.js)
+
 import Link from "next/link"; // CÓ SẴN (Next.js)
 import api from "@/services/api"; // TỰ TẠO
 import { AxiosError } from "axios"; // CÓ SẴN (thư viện axios)
 
 export default function LoginPage() {
-  const router = useRouter();
+ 
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Xử lý khi gõ vào input (TỰ TẠO)
+
+  // Xử lý khi gõ vào input
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // Xử lý khi bấm đăng nhập (TỰ TẠO)
+  // Xử lý khi bấm đăng nhập 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -30,7 +31,7 @@ export default function LoginPage() {
       localStorage.setItem("accessToken", res.data.accessToken); // lưu token
       localStorage.setItem("user", JSON.stringify(res.data.user)); // lưu thông tin user
 
-      router.push("/"); // chuyển về trang chủ
+      window.location.href = "/"; // chuyển về trang chủ kèm tải lại để Header đọc lại localStorage
     } catch (err: unknown) {
       if (err instanceof AxiosError) {
         setError(err.response?.data?.message || "Đăng nhập thất bại");

@@ -2,10 +2,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Container, Row, Col, Card, Spinner, Alert } from "react-bootstrap"; // CÓ SẴN (thư viện)
-import Link from "next/link"; 
-import api from "@/services/api"; 
+import Link from "next/link";
+import api from "@/services/api";
 import { AxiosError } from "axios"; // thư viện axios
-
+import { formatPrice } from "@/utils/formatPrice";
 export default function FavoritesPage() {
   const [favorites, setFavorites] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,10 +39,7 @@ export default function FavoritesPage() {
     fetchFavorites();
   }, []);
 
-  // Format giá tiền VND (TỰ TẠO)
-  const formatPrice = (price: number) => {
-    return price.toLocaleString("vi-VN") + " VND";
-  };
+  
 
   return (
     <Container className="py-4">
@@ -64,21 +61,23 @@ export default function FavoritesPage() {
               <Card className="h-100 shadow-sm">
                 <Card.Img
                   variant="top"
-                  src="https://placehold.co/400x200/e2e8f0/64748b?text=No+Image"
-                  alt={fav.RealEstate?.title || "Tin đăng"}
+                  src={
+                    fav.realestate?.images && fav.realestate.images.length > 0
+                      ? fav.realestate.images[0].image_url
+                      : "https://placehold.co/400x200/e2e8f0/64748b?text=No+Image"
+                  }
+                  alt={fav.realestate?.title || "Tin đăng"}
                   style={{ height: 200, objectFit: "cover" }}
                 />
                 <Card.Body className="d-flex flex-column">
                   <Card.Title className="fs-6">
-                    {fav.RealEstate?.title || "Không có tiêu đề"}
+                    {fav.realestate?.title || "Không có tiêu đề"}
                   </Card.Title>
                   <Card.Text className="text-muted small mb-1">
-                    {fav.RealEstate?.address || ""}
+                    {fav.realestate?.address || ""}
                   </Card.Text>
                   <Card.Text className="fw-bold text-primary">
-                    {fav.RealEstate?.price
-                      ? formatPrice(fav.RealEstate.price)
-                      : "Liên hệ"}
+                    {formatPrice(fav.realestate?.price || 0)}
                   </Card.Text>
                   <Link
                     href={`/tin-dang/${fav.realestate_id}`}

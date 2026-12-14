@@ -1,9 +1,9 @@
-// Trang đăng tin bất động sản 
+// Trang đăng tin bất động sản
 "use client";
-import { useState } from "react"; 
-import { Container, Form, Button, Alert } from "react-bootstrap"; 
-import { useRouter } from "next/navigation"; 
-import api from "@/services/api"; 
+import { useState } from "react";
+import { Container, Form, Button, Alert } from "react-bootstrap";
+import { useRouter } from "next/navigation";
+import api from "@/services/api";
 import { AxiosError } from "axios"; // CÓ SẴN (thư viện axios)
 
 export default function CreateListingPage() {
@@ -12,7 +12,7 @@ export default function CreateListingPage() {
     title: "",
     description: "",
     price: "",
-    area: "",
+    acreage: "",
     address: "",
     type: "1",
   });
@@ -21,30 +21,35 @@ export default function CreateListingPage() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Xử lý khi gõ vào input 
-  const handleChange = (        //cập nhật field tương ứng trong form state theo name của input
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  // Xử lý khi gõ vào input
+  const handleChange = (
+    //cập nhật field tương ứng trong form state theo name của input
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-  };        
+  };
 
-  // Xử lý khi chọn ảnh 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {   //danh sách file user chọn
-    if (e.target.files) {   //kiểm tra user có chọn file không (tránh null)
+  // Xử lý khi chọn ảnh
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //danh sách file user chọn
+    if (e.target.files) {
+      //kiểm tra user có chọn file không (tránh null)
 
       setImages(Array.from(e.target.files)); // chuyển FileList thành mảng để dễ xử lý
     }
   };
-  
-  // Xử lý khi bấm đăng tin 
-  const handleSubmit = async (e: React.FormEvent) => {  
+
+  // Xử lý khi bấm đăng tin
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setSuccess("");
     setLoading(true);
 
     try {
-      const token = localStorage.getItem("accessToken");    //Lấy token từ localStorage (đã lưu khi đăng nhập)
+      const token = localStorage.getItem("accessToken"); //Lấy token từ localStorage (đã lưu khi đăng nhập)
       if (!token) {
         setError("Vui lòng đăng nhập trước");
         setLoading(false);
@@ -58,30 +63,28 @@ export default function CreateListingPage() {
           title: form.title,
           description: form.description,
           price: Number(form.price),
-          area: Number(form.area),
+          acreage: Number(form.acreage),
           address: form.address,
           type: form.type,
         },
         {
           headers: { Authorization: `Bearer ${token}` }, //gửi kèm token để xác thực
-        }
+        },
       );
 
-      const realestateId = res.data.data.id;    // lấy id tin vừa tạo,dùng để upload ảnh cho đúng tin
+      const realestateId = res.data.data.id; // lấy id tin vừa tạo,dùng để upload ảnh cho đúng tin
 
       // Bước 2: Upload ảnh (nếu có)
       if (images.length > 0) {
-        const formData = new FormData();    // tạo FormData để gửi file ảnh
+        const formData = new FormData(); // tạo FormData để gửi file ảnh
         images.forEach((img) => {
           formData.append("images", img); // thêm từng ảnh vào FormData
         });
         formData.append("realestate_id", String(realestateId)); // gắn id tin đăng
 
-
-        await api.post("/images/upload", formData, {
+        await api.post("/images", formData, {
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",  //báo server: đây là file upload
           },
         });
       }
@@ -149,8 +152,8 @@ export default function CreateListingPage() {
           <Form.Label>Diện tích (m2)</Form.Label>
           <Form.Control
             type="number"
-            name="area"
-            value={form.area}
+            name="acreage"
+            value={form.acreage}
             onChange={handleChange}
             placeholder="Nhập diện tích"
             required

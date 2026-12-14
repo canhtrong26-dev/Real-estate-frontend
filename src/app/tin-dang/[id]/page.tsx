@@ -7,6 +7,7 @@ import Image from "next/image"; // CÓ SẴN (Next.js)
 import api from "@/services/api"; // TỰ TẠO
 import { RealEstate } from "@/types/realestate"; // TỰ TẠO
 import { AxiosError } from "axios"; // CÓ SẴN (thư viện axios)
+import { formatPrice } from "@/utils/formatPrice";
 
 export default function DetailPage() {
   const params = useParams(); // lấy id từ URL
@@ -33,10 +34,7 @@ export default function DetailPage() {
     fetchDetail();
   }, [params.id]);
 
-  // Format giá tiền VND (TỰ TẠO)
-  const formatPrice = (price: number) => {
-    return price.toLocaleString("vi-VN") + " VND";
-  };
+  
 
   if (loading) {
     return (
@@ -58,9 +56,9 @@ export default function DetailPage() {
   return (
     <Container className="py-4">
       {/* Ảnh slide */}
-      {item.Images && item.Images.length > 0 ? (
+      {item.images && item.images.length > 0 ? (
         <Carousel className="mb-4">
-          {item.Images.map((img) => (
+          {item.images.map((img) => (
             <Carousel.Item key={img.id}>
               <Image
                 src={img.image_url}
@@ -91,7 +89,7 @@ export default function DetailPage() {
         <tbody>
           <tr>
             <th>Diện tích</th>
-            <td>{item.area ? `${item.area} m2` : "Chưa cập nhật"}</td>
+            <td>{item.acreage ? `${item.acreage} m2` : "Chưa cập nhật"}</td>
           </tr>
           <tr>
             <th>Loại</th>

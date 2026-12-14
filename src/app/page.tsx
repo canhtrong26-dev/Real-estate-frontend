@@ -5,7 +5,7 @@ import { Container, Row, Col, Card, Spinner } from "react-bootstrap"; // CÓ S�
 import Link from "next/link"; // CÓ SẴN (Next.js)
 import api from "@/services/api"; // TỰ TẠO
 import { RealEstate } from "@/types/realestate"; // TỰ TẠO
-
+import { formatPrice } from "@/utils/formatPrice";
 export default function HomePage() {
   const [listings, setListings] = useState<RealEstate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,10 +25,7 @@ export default function HomePage() {
     fetchListings();
   }, []);
 
-  // Format giá tiền VND (TỰ TẠO)
-  const formatPrice = (price: number) => {
-    return price.toLocaleString("vi-VN") + " VND";
-  };
+ 
 
   return (
     <Container className="py-4">
@@ -50,8 +47,8 @@ export default function HomePage() {
                 <Card.Img
                   variant="top"
                   src={
-                    item.Images && item.Images.length > 0
-                      ? item.Images[0].image_url
+                    item.images && item.images.length > 0
+                      ? item.images[0].image_url
                       : "https://placehold.co/400x200/e2e8f0/64748b?text=No+Image"
                   }
                   alt={item.title}
@@ -66,7 +63,12 @@ export default function HomePage() {
                     {formatPrice(item.price)}
                   </Card.Text>
                   <Card.Text className="small">
-                   {item.area ? `${item.area} m2` : ""} {item.type === "1" || item.type === "ban" ? "- Bán" : item.type === "2" || item.type === "thue" ? "- Cho thuê" : ""}
+                    {item.acreage ? `${item.acreage} m2` : ""}{" "}
+                    {item.type === "1" || item.type === "ban"
+                      ? "- Bán"
+                      : item.type === "2" || item.type === "thue"
+                        ? "- Cho thuê"
+                        : ""}
                   </Card.Text>
                   <Link
                     href={`/tin-dang/${item.id}`}

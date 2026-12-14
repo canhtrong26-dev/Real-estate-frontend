@@ -5,7 +5,7 @@ import { Table, Button, Spinner, Alert } from "react-bootstrap"; // CÓ SẴN (t
 import api from "@/services/api"; 
 import { AxiosError } from "axios"; 
 import { RealEstate } from "@/types/realestate"; 
-
+import { formatPrice } from "@/utils/formatPrice";
 
 export default function AdminListings() {
   const [listings, setListings] = useState<RealEstate[]>([]);
@@ -47,10 +47,7 @@ export default function AdminListings() {
     }
   };
 
-  // Format giá tiền VND (TỰ TẠO)
-  const formatPrice = (price: number) => {
-    return price.toLocaleString("vi-VN") + " VND";
-  };
+
 
   if (loading) {
     return (

@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link"; // CÓ SẴN (Next.js)
 import { Navbar, Container, Nav } from "react-bootstrap"; // CÓ SẴN (thư viện)
+import api from "@/services/api"; // axios tự tạo để gọi backend
 
 export default function Header() {
   // State lưu thông tin user đang đăng nhập (TỰ TẠO)
@@ -18,6 +19,27 @@ export default function Header() {
       setUser(JSON.parse(userData)); // Chuyển đổi chuỗi JSON thành object
     }
   }, []);
+
+  // Đăng xuất: báo backend xóa refresh token rồi mới xóa dữ liệu ở máy
+  const handleLogout = async () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      if (token) {
+        await api.post(
+          "/auth/logout",
+          {},
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+      }
+    } catch {
+      console.error("Lỗi gọi API đăng xuất");
+    } finally {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("user");
+      setUser(null);
+      window.location.href = "/";
+    }
+  };
 
   return (
     <Navbar bg="white" expand="lg" className="shadow-sm">
@@ -55,15 +77,10 @@ export default function Header() {
                     Quản trị
                   </Link>
                 )}
-                <span className="fw-bold">{user.full_name}</span>
+                <span className="fw-bold">{user.name}</span>
                 <button
                   className="btn btn-outline-danger btn-sm"
-                  onClick={() => {
-                    localStorage.removeItem("accessToken");
-                    localStorage.removeItem("user");
-                    setUser(null);
-                    window.location.href = "/";
-                  }}
+                  onClick={handleLogout}
                 >
                   Đăng xuất
                 </button>
