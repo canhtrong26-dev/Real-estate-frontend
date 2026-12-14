@@ -2,8 +2,8 @@
 "use client";
 import { useEffect, useState } from "react"; // CÓ SẴN (React)
 import { Table, Button, Spinner, Alert } from "react-bootstrap"; // CÓ SẴN (thư viện)
-import api from "@/services/api"; // TỰ TẠO
-import { AxiosError } from "axios"; // CÓ SẴN (thư viện)
+import api from "@/services/api"; 
+import { AxiosError } from "axios"; 
 import { RealEstate } from "@/types/realestate"; 
 
 

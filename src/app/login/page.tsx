@@ -26,8 +26,10 @@ export default function LoginPage() {
 
     try {
       const res = await api.post("/auth/login", form); // gọi API đăng nhập
+
       localStorage.setItem("accessToken", res.data.accessToken); // lưu token
       localStorage.setItem("user", JSON.stringify(res.data.user)); // lưu thông tin user
+
       router.push("/"); // chuyển về trang chủ
     } catch (err: unknown) {
       if (err instanceof AxiosError) {

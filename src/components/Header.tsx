@@ -1,9 +1,24 @@
 // Thanh điều hướng (TỰ TẠO)
 "use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link"; // CÓ SẴN (Next.js)
 import { Navbar, Container, Nav } from "react-bootstrap"; // CÓ SẴN (thư viện)
 
 export default function Header() {
+  // State lưu thông tin user đang đăng nhập (TỰ TẠO)
+  const [user, setUser] = useState<any>(null);
+
+  // Đọc localStorage khi component mount (TỰ TẠO)
+  useEffect(() => {
+    const token = localStorage.getItem("accessToken");
+    const userData = localStorage.getItem("user");
+    if (token && userData) {
+      // Nếu có token và userData trong localStorage, set state user
+      setUser(JSON.parse(userData)); // Chuyển đổi chuỗi JSON thành object
+    }
+  }, []);
+
   return (
     <Navbar bg="white" expand="lg" className="shadow-sm">
       <Container>
@@ -13,19 +28,56 @@ export default function Header() {
         <Navbar.Toggle />
         <Navbar.Collapse>
           <Nav className="me-auto">
-            <Nav.Link as={Link} href="/">Trang chủ</Nav.Link>
-            <Nav.Link as={Link} href="/tin-dang">Tin đăng</Nav.Link>
-            <Nav.Link as={Link} href="/dang-tin">Đăng tin</Nav.Link>
-            <Nav.Link as={Link} href="/yeu-thich">Yêu thích</Nav.Link>
-            <Nav.Link as={Link} href="/ca-nhan">Cá nhân</Nav.Link>
+            <Nav.Link as={Link} href="/">
+              Trang chủ
+            </Nav.Link>
+            <Nav.Link as={Link} href="/tin-dang">
+              Tin đăng
+            </Nav.Link>
+            <Nav.Link as={Link} href="/dang-tin">
+              Đăng tin
+            </Nav.Link>
+            <Nav.Link as={Link} href="/yeu-thich">
+              Yêu thích
+            </Nav.Link>
+            <Nav.Link as={Link} href="/ca-nhan">
+              Cá nhân
+            </Nav.Link>
           </Nav>
-          <div className="d-flex gap-2">
-            <Link href="/login" className="btn btn-outline-primary">
-              Đăng nhập
-            </Link>
-            <Link href="/register" className="btn btn-primary">
-              Đăng ký
-            </Link>
+          <div className="d-flex gap-2 align-items-center">
+            {user ? (
+              <>
+                {user.role === "admin" && (
+                  <Link
+                    href="/admin"
+                    className="btn btn-warning btn-sm fw-bold"
+                  >
+                    Quản trị
+                  </Link>
+                )}
+                <span className="fw-bold">{user.full_name}</span>
+                <button
+                  className="btn btn-outline-danger btn-sm"
+                  onClick={() => {
+                    localStorage.removeItem("accessToken");
+                    localStorage.removeItem("user");
+                    setUser(null);
+                    window.location.href = "/";
+                  }}
+                >
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="btn btn-outline-primary">
+                  Đăng nhập
+                </Link>
+                <Link href="/register" className="btn btn-primary">
+                  Đăng ký
+                </Link>
+              </>
+            )}
           </div>
         </Navbar.Collapse>
       </Container>

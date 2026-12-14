@@ -26,7 +26,9 @@ export default function AdminUsers() {
 
     try {
       const res = await api.get("/users", { headers });
+
       setUsers(res.data.data || []);
+
     } catch (err: unknown) {
       if (err instanceof AxiosError) {
         setError(err.response?.data?.message || "Lỗi tải danh sách");
