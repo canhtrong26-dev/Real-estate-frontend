@@ -37,6 +37,12 @@ export default function ListingPage() {
   const [wardsId, setWardsId] = useState(""); // xã đang chọn
   const [search, setSearch] = useState(""); // từ khóa
 
+  const [loaiBds, setLoaiBds] = useState(""); // loại BĐS
+  const [nhuCau, setNhuCau] = useState(""); // nhu cầu
+  const [giaMin, setGiaMin] = useState(""); // giá tối thiểu
+  const [giaMax, setGiaMax] = useState(""); // giá tối đa
+  const [sapXep, setSapXep] = useState(""); // cách sắp xếp
+
   // Phân trang
   const [page, setPage] = useState(1); // trang hiện tại
   const [totalPages, setTotalPages] = useState(1); // tổng số trang
@@ -98,7 +104,6 @@ export default function ListingPage() {
     fetchXa();
   }, [districtId]);
 
-
   // Hàm gọi backend lấy danh sách tin theo bộ lọc + trang (TỰ TẠO)
   const fetchListings = useCallback(
     async (trang = 1) => {
@@ -106,17 +111,23 @@ export default function ListingPage() {
       try {
         const res = await api.get("/realestate", {
           params: {
+            //Axios tự động chuyển object params thành chuỗi url
             page: trang,
             limit: 9, // 9 tin mỗi trang (3 cột x 3 hàng)
             search: search || undefined,
             province_id: provinceId || undefined,
             district_id: districtId || undefined,
             wards_id: wardsId || undefined,
+            type: loaiBds || undefined,
+            request: nhuCau || undefined,
+            price_min: giaMin || undefined,
+            price_max: giaMax || undefined,
+            sort: sapXep || undefined,
           },
         });
         setListings(res.data.data || []); // danh sách tin trả về từ backend
-        setTotalPages(res.data.pagination?.totalPages || 1);  // tổng số trang trả về từ backend
-        setTotal(res.data.pagination?.total || 0);  // tổng số tin trả về từ backend
+        setTotalPages(res.data.pagination?.totalPages || 1); // tổng số trang trả về từ backend
+        setTotal(res.data.pagination?.total || 0); // tổng số tin trả về từ backend
         setPage(trang);
       } catch {
         console.error("Lỗi tải danh sách tin");
@@ -124,7 +135,17 @@ export default function ListingPage() {
         setLoading(false);
       }
     },
-    [search, provinceId, districtId, wardsId],
+    [
+      search,
+      provinceId,
+      districtId,
+      wardsId,
+      loaiBds,
+      nhuCau,
+      giaMin,
+      giaMax,
+      sapXep,
+    ],
   );
 
   // Tải danh sách lần đầu khi mở trang (TỰ TẠO)
@@ -133,9 +154,7 @@ export default function ListingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  
-
-    return (
+  return (
     <Container className="py-4">
       <h2 className="mb-4">Danh sách bất động sản</h2>
 
@@ -151,13 +170,15 @@ export default function ListingPage() {
           {/* Select tỉnh */}
           <Col md={4}>
             <Form.Label>Tỉnh / thành</Form.Label>
-            <Form.Select
+            <Form.Select // dropdown chọn tỉnh, khi đổi sẽ gọi setProvinceId
               value={provinceId}
               onChange={(e) => setProvinceId(e.target.value)}
             >
               <option value="">-- Tất cả --</option>
               {tinhList.map((t) => (
-                <option key={t.id} value={t.id}>{t._name}</option>
+                <option key={t.id} value={t.id}>
+                  {t._name}
+                </option>
               ))}
             </Form.Select>
           </Col>
@@ -165,14 +186,16 @@ export default function ListingPage() {
           {/* Select huyện - khóa khi chưa chọn tỉnh */}
           <Col md={4}>
             <Form.Label>Quận / huyện</Form.Label>
-            <Form.Select
+            <Form.Select // dropdown chọn huyện, khi đổi sẽ gọi setDistrictId
               value={districtId}
               onChange={(e) => setDistrictId(e.target.value)}
               disabled={!provinceId}
             >
               <option value="">-- Tất cả --</option>
               {huyenList.map((h) => (
-                <option key={h.id} value={h.id}>{h._name}</option>
+                <option key={h.id} value={h.id}>
+                  {h._name}
+                </option>
               ))}
             </Form.Select>
           </Col>
@@ -180,23 +203,80 @@ export default function ListingPage() {
           {/* Select xã - khóa khi chưa chọn huyện */}
           <Col md={4}>
             <Form.Label>Phường / xã</Form.Label>
-            <Form.Select
+            <Form.Select // dropdown chọn xã, khi đổi sẽ gọi setWardsId
               value={wardsId}
               onChange={(e) => setWardsId(e.target.value)}
               disabled={!districtId}
             >
               <option value="">-- Tất cả --</option>
               {xaList.map((x) => (
-                <option key={x.id} value={x.id}>{x._name}</option>
+                <option key={x.id} value={x.id}>
+                  {x._name}
+                </option>
               ))}
             </Form.Select>
           </Col>
         </Row>
 
-        <Row className="g-3">
-          <Col md={9}>
-            <Form.Label>Từ khóa</Form.Label>
+        <Row className="g-3 mb-3">
+          {/* Loại BĐS */}
+          <Col md={3}>
+            <Form.Label>Loại BĐS</Form.Label>
+            <Form.Select
+              value={loaiBds}
+              onChange={(e) => setLoaiBds(e.target.value)}
+            >
+              <option value="">-- Tất cả --</option>
+              <option value="0">Đất</option>
+              <option value="1">Nhà ở</option>
+              <option value="2">Căn hộ / Chung cư</option>
+              <option value="3">Văn phòng</option>
+              <option value="4">Mặt bằng kinh doanh</option>
+              <option value="5">Phòng trọ</option>
+            </Form.Select>
+          </Col>
+
+          {/* Nhu cầu */}
+          <Col md={3}>
+            <Form.Label>Nhu cầu</Form.Label>
+            <Form.Select
+              value={nhuCau}
+              onChange={(e) => setNhuCau(e.target.value)}
+            >
+              <option value="">-- Tất cả --</option>
+              <option value="0">Cần bán</option>
+              <option value="2">Cần mua</option>
+              <option value="3">Cho thuê</option>
+              <option value="4">Cần thuê</option>
+            </Form.Select>
+          </Col>
+
+          {/* Giá từ */}
+          <Col md={3}>
+            <Form.Label>Giá từ (đồng)</Form.Label>
             <Form.Control
+              type="number"
+              placeholder="VD: 2000000000"
+              value={giaMin}
+              onChange={(e) => setGiaMin(e.target.value)}
+            />
+          </Col>
+
+          {/* Giá đến */}
+          <Col md={3}>
+            <Form.Label>Giá đến (đồng)</Form.Label>
+            <Form.Control
+              type="number"
+              placeholder="VD: 5000000000"
+              value={giaMax}
+              onChange={(e) => setGiaMax(e.target.value)}
+            />
+          </Col>
+        </Row>
+        <Row className="g-3">
+          <Col md={6}>
+            <Form.Label>Từ khóa</Form.Label>
+            <Form.Control // input tìm kiếm, khi đổi sẽ gọi setSearch
               type="text"
               placeholder="Tìm theo tiêu đề..."
               value={search}
@@ -204,6 +284,18 @@ export default function ListingPage() {
             />
           </Col>
           <Col md={3} className="d-flex align-items-end">
+            <Col md={3}>
+              <Form.Label>Sắp xếp</Form.Label>
+              <Form.Select
+                value={sapXep}
+                onChange={(e) => setSapXep(e.target.value)}
+              >
+                <option value="">Mới nhất</option>
+                <option value="price_asc">Giá tăng dần</option>
+                <option value="price_desc">Giá giảm dần</option>
+                <option value="acreage_desc">Diện tích lớn nhất</option>
+              </Form.Select>
+            </Col>
             <Button type="submit" variant="primary" className="w-100">
               Tìm kiếm
             </Button>
@@ -211,14 +303,16 @@ export default function ListingPage() {
         </Row>
       </Form>
 
-           {/* Kết quả danh sách (TỰ TẠO) */}
+      {/* Kết quả danh sách (TỰ TẠO) */}
       {loading ? (
         <div className="text-center py-5">
           <Spinner animation="border" />
           <p className="mt-2">Đang tải...</p>
         </div>
       ) : listings.length === 0 ? (
-        <p className="text-center text-muted py-5">Không tìm thấy tin đăng nào.</p>
+        <p className="text-center text-muted py-5">
+          Không tìm thấy tin đăng nào.
+        </p>
       ) : (
         <>
           <p className="text-muted mb-3">Tìm thấy {total} tin</p>
@@ -267,7 +361,9 @@ export default function ListingPage() {
             >
               Trước
             </Button>
-            <span>Trang {page} / {totalPages}</span>
+            <span>
+              Trang {page} / {totalPages}
+            </span>
             <Button
               variant="outline-secondary"
               size="sm"
