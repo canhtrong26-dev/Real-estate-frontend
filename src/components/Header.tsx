@@ -56,6 +56,9 @@ export default function Header() {
             <Nav.Link as={Link} href="/tin-dang">
               Tin đăng
             </Nav.Link>
+            <Nav.Link as={Link} href="/du-an">
+              Dự án
+            </Nav.Link>
             <Nav.Link as={Link} href="/dang-tin">
               Đăng tin
             </Nav.Link>
