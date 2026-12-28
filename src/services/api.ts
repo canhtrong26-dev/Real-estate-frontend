@@ -1,4 +1,4 @@
-// Cấu hình axios gọi API backend 
+// Cấu hình axios gọi API backend
 
 // --- 1. Thư viện và kiểu dữ liệu ---
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
@@ -26,6 +26,9 @@ api.interceptors.request.use((config) => {
   return config; // bắt buộc trả về, không trả thì request bị treo
 });
 
+// Lần refresh đang chạy dở, để các request cùng lúc dùng chung
+let dangLamMoi: Promise<string> | null = null;
+
 // --- 4. Chiều về: tự gia hạn token khi hết hạn ---
 api.interceptors.response.use(
   (response) => response, // thành công thì trả nguyên vẹn, không can thiệp
@@ -42,14 +45,22 @@ api.interceptors.response.use(
       requestCu._daThuLai = true; // đánh dấu để tránh lặp vô hạn
 
       try {
-        // Xin token mới, dùng axios gốc để không bị chính interceptor này bắt lại
-        const res = await axios.post(
-          "http://localhost:5000/api/auth/refresh",
-          {},
-          { withCredentials: true },
-        );
+        // Chưa ai xin thì mình xin (dùng axios gốc để không bị chính interceptor này bắt lại)
+        if (!dangLamMoi) {
+          dangLamMoi = axios
+            .post(
+              "http://localhost:5000/api/auth/refresh",
+              {},
+              { withCredentials: true }, //cho phép trình duyệt gửi kèm cookie refreshToken
+            )
+            .then((res) => res.data.accessToken)
+            .finally(() => {
+              dangLamMoi = null; // xong thì xóa, lần hết hạn sau xin lại
+            });
+        }
 
-        const tokenMoi = res.data.accessToken;
+        // Ai cũng chờ ở đây, rồi cùng nhận một token
+        const tokenMoi = await dangLamMoi;
         localStorage.setItem("accessToken", tokenMoi);
         requestCu.headers.Authorization = `Bearer ${tokenMoi}`;
 
