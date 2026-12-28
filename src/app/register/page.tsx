@@ -4,8 +4,9 @@ import { useState } from "react"; // CÓ SẴN (React)
 import { Container, Form, Button, Alert } from "react-bootstrap"; // CÓ SẴN (thư viện)
 import { useRouter } from "next/navigation"; // CÓ SẴN (Next.js)
 import Link from "next/link"; // CÓ SẴN (Next.js)
-import api from "@/services/api"; 
+import api from "@/services/api";
 import { AxiosError } from "axios"; // CÓ SẴN (thư viện axios)
+import { dangKySchema } from "@/validators/authValidator"; // luật kiểm tra đăng ký
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function RegisterPage() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loiTruong, setLoiTruong] = useState<Record<string, string>>({}); // lỗi của từng ô
 
   // Xử lý khi gõ vào input (TỰ TẠO)
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -27,10 +29,24 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    // Kiểm tra dữ liệu theo luật, sai thì không gọi API
+    const kq = dangKySchema.safeParse(form);
+    if (!kq.success) {
+      const loi: Record<string, string> = {};
+      kq.error.issues.forEach((issue) => {
+        const tenO = String(issue.path[0]); // ô bị lỗi, vd "email"
+        if (!loi[tenO]) loi[tenO] = issue.message; // mỗi ô chỉ lấy câu lỗi đầu tiên
+      });
+      setLoiTruong(loi);
+      return;
+    }
+    setLoiTruong({}); // hợp lệ thì xóa lỗi cũ
+
     setLoading(true);
 
     try {
-      await api.post("/auth/register", form); // gọi API đăng ký
+      await api.post("/auth/register", kq.data); // gọi API đăng ký
       router.push("/login"); // chuyển sang trang đăng nhập
     } catch (err: unknown) {
       if (err instanceof AxiosError) {
@@ -49,17 +65,21 @@ export default function RegisterPage() {
 
       {error && <Alert variant="danger">{error}</Alert>}
 
-      <Form onSubmit={handleSubmit}>
+      <Form noValidate onSubmit={handleSubmit}>
         <Form.Group className="mb-3">
           <Form.Label>Họ tên</Form.Label>
           <Form.Control
             type="text"
             name="name"
+            isInvalid={!!loiTruong.name}
             value={form.name}
             onChange={handleChange}
             placeholder="Nhập họ tên"
             required
           />
+          <Form.Control.Feedback type="invalid">
+            {loiTruong.name}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -67,11 +87,15 @@ export default function RegisterPage() {
           <Form.Control
             type="email"
             name="email"
+            isInvalid={!!loiTruong.email}
             value={form.email}
             onChange={handleChange}
             placeholder="Nhập email"
             required
           />
+          <Form.Control.Feedback type="invalid">
+            {loiTruong.email}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -79,11 +103,15 @@ export default function RegisterPage() {
           <Form.Control
             type="password"
             name="password"
+            isInvalid={!!loiTruong.password}
             value={form.password}
             onChange={handleChange}
             placeholder="Nhập mật khẩu"
             required
           />
+          <Form.Control.Feedback type="invalid">
+            {loiTruong.password}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -91,11 +119,15 @@ export default function RegisterPage() {
           <Form.Control
             type="text"
             name="phone"
+            isInvalid={!!loiTruong.phone}
             value={form.phone}
             onChange={handleChange}
             placeholder="Nhập số điện thoại"
-            required
+           
           />
+          <Form.Control.Feedback type="invalid">
+            {loiTruong.phone}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Button type="submit" className="w-100" disabled={loading}>

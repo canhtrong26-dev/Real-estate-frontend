@@ -6,27 +6,39 @@ import { Container, Form, Button, Alert } from "react-bootstrap"; // CÓ SẴN (
 import Link from "next/link"; // CÓ SẴN (Next.js)
 import api from "@/services/api"; // TỰ TẠO
 import { AxiosError } from "axios"; // CÓ SẴN (thư viện axios)
+import { dangNhapSchema } from "@/validators/authValidator"; //luật kiểm tra đăng nhập
 
 export default function LoginPage() {
- 
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const [loiTruong, setLoiTruong] = useState<Record<string, string>>({}); // lỗi của từng ô
 
   // Xử lý khi gõ vào input
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // Xử lý khi bấm đăng nhập 
+  // Xử lý khi bấm đăng nhập
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    const kq = dangNhapSchema.safeParse(form);
+    if (!kq.success) {
+      const loi: Record<string, string> = {};
+      kq.error.issues.forEach((issue) => {
+        const tenO = String(issue.path[0]);
+        if (!loi[tenO]) loi[tenO] = issue.message;
+      });
+      setLoiTruong(loi);
+      return;
+    }
+    setLoiTruong({});
     setLoading(true);
 
     try {
-      const res = await api.post("/auth/login", form); // gọi API đăng nhập
+      const res = await api.post("/auth/login", kq.data); // gọi API đăng nhập
 
       localStorage.setItem("accessToken", res.data.accessToken); // lưu token
       localStorage.setItem("user", JSON.stringify(res.data.user)); // lưu thông tin user
@@ -49,17 +61,21 @@ export default function LoginPage() {
 
       {error && <Alert variant="danger">{error}</Alert>}
 
-      <Form onSubmit={handleSubmit}>
+      <Form noValidate onSubmit={handleSubmit}>
         <Form.Group className="mb-3">
           <Form.Label>Email</Form.Label>
           <Form.Control
             type="email"
             name="email"
+            isInvalid={!!loiTruong.email}
             value={form.email}
             onChange={handleChange}
             placeholder="Nhập email"
             required
           />
+          <Form.Control.Feedback type="invalid">
+            {loiTruong.email}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="mb-3">
@@ -67,11 +83,16 @@ export default function LoginPage() {
           <Form.Control
             type="password"
             name="password"
+            isInvalid={!!loiTruong.password}
             value={form.password}
             onChange={handleChange}
             placeholder="Nhập mật khẩu"
             required
           />
+
+          <Form.Control.Feedback type="invalid">
+            {loiTruong.password}
+          </Form.Control.Feedback>
         </Form.Group>
 
         <Button type="submit" className="w-100" disabled={loading}>
